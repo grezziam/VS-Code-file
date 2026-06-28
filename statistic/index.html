@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern Calculator</title>
+    <link rel="stylesheet" href="/statistic/style.css" />
+  </head>
+  <body>
+    <main class="calculator-shell">
+      <section class="calculator-top">
+        <div class="calculator-display">
+          <div class="calculator-history" id="history"></div>
+          <div class="calculator-value" id="display">0</div>
+        </div>
+      </section>
+
+      <section class="calculator-keypad">
+        <button class="key key-ac" data-action="clear">AC</button>
+        <button class="key key-op" data-action="percent">%</button>
+        <button class="key key-op" data-action="divide">÷</button>
+        <button class="key key-op" data-action="multiply">×</button>
+        <button class="key key-num" data-value="7">7</button>
+        <button class="key key-num" data-value="8">8</button>
+        <button class="key key-num" data-value="9">9</button>
+        <button class="key key-op" data-action="subtract">−</button>
+        <button class="key key-num" data-value="4">4</button>
+        <button class="key key-num" data-value="5">5</button>
+        <button class="key key-num" data-value="6">6</button>
+        <button class="key key-op" data-action="add">+</button>
+        <button class="key key-num" data-value="1">1</button>
+        <button class="key key-num" data-value="2">2</button>
+        <button class="key key-num" data-value="3">3</button>
+        <button class="key key-equals" data-action="equals">=</button>
+        <button class="key key-num key-zero" data-value="0">0</button>
+        <button class="key key-num" data-value=".">.</button>
+      </section>
+    </main>
+
+    <script>
+      const display = document.getElementById('display');
+      const historyEl = document.getElementById('history');
+      let currentValue = '0';
+      let previousValue = null;
+      let currentOperator = null;
+      let waitingForOperand = false;
+
+      const operations = {
+        add: '+',
+        subtract: '-',
+        multiply: '*',
+        divide: '/',
+        percent: '%',
+      };
+
+      const displayOperators = {
+        add: '+',
+        subtract: '−',
+        multiply: '×',
+        divide: '÷',
+        percent: '%',
+      };
+
+      function updateDisplay(value, history = '') {
+        display.textContent = value;
+        historyEl.textContent = history;
+      }
+
+      function calculateServer(op, x, y) {
+        const params = new URLSearchParams({ op, x, y });
+        return fetch(`/api/calc/?${params.toString()}`)
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.detail) throw new Error(data.detail);
+            return data.result;
+          });
+      }
+
+      document.querySelectorAll('.key').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const value = button.dataset.value;
+          const action = button.dataset.action;
+
+          if (action === 'clear') {
+            currentValue = '0';
+            previousValue = null;
+            currentOperator = null;
+            waitingForOperand = false;
+            updateDisplay(currentValue);
+            return;
+          }
+
+          if (action === 'equals') {
+            if (currentOperator && previousValue !== null) {
+              const expression = `${previousValue} ${displayOperators[currentOperator]} ${currentValue}`;
+              const result = await calculateServer(currentOperator, previousValue, currentValue);
+              currentValue = String(result);
+              previousValue = null;
+              currentOperator = null;
+              waitingForOperand = true;
+              updateDisplay(currentValue, expression);
+            }
+            return;
+          }
+
+          if (action && operations[action]) {
+            if (currentOperator && previousValue !== null && !waitingForOperand) {
+              const result = await calculateServer(currentOperator, previousValue, currentValue);
+              currentValue = String(result);
+            }
+            currentOperator = action;
+            previousValue = currentValue;
+            waitingForOperand = true;
+            updateDisplay(currentValue, `${currentValue} ${displayOperators[action]}`);
+            return;
+          }
+
+          if (value) {
+            if (waitingForOperand) {
+              currentValue = value === '.' ? '0.' : value;
+              waitingForOperand = false;
+            } else {
+              if (value === '.' && currentValue.includes('.')) return;
+              currentValue = currentValue === '0' && value !== '.' ? value : currentValue + value;
+            }
+            updateDisplay(currentValue, currentOperator && previousValue ? `${previousValue} ${displayOperators[currentOperator]}` : '');
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

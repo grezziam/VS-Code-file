@@ -1,0 +1,129 @@
+:root {
+  color-scheme: dark;
+  --bg: #12131a;
+  --panel: #181b27;
+  --text: #f4f7ff;
+  --muted: #8b96ae;
+  --accent: #6c5ce7;
+  --accent-strong: #8a78ff;
+  --key: #232837;
+  --key-hover: #2f3348;
+  --key-active: #545d88;
+  --danger: #ff5f7a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: radial-gradient(circle at top, rgba(108, 92, 231, 0.35), transparent 35%),
+    linear-gradient(180deg, #0f1220 0%, #12131a 100%);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.calculator-shell {
+  width: min(420px, 100%);
+  background: rgba(24, 27, 39, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 28px;
+  box-shadow: 0 30px 90px rgba(12, 16, 34, 0.45);
+  overflow: hidden;
+}
+
+.calculator-top {
+  padding: 32px 24px 18px;
+}
+
+.calculator-display {
+  min-height: 96px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 18px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.calculator-history {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  min-height: 1.25rem;
+}
+
+.calculator-value {
+  width: 100%;
+}
+
+.calculator-keypad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 24px;
+}
+
+.key {
+  border: none;
+  border-radius: 18px;
+  min-height: 64px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--key);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 18px rgba(0, 0, 0, 0.12);
+}
+
+.key:hover {
+  background: var(--key-hover);
+}
+
+.key:active {
+  transform: translateY(1px);
+  background: var(--key-active);
+}
+
+.key-op {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+}
+
+.key-op:hover {
+  background: linear-gradient(135deg, #7f73ff, #9d8dff);
+}
+
+.key-ac {
+  background: rgba(255, 95, 122, 0.16);
+  color: var(--danger);
+}
+
+.key-equals {
+  background: var(--accent);
+  color: white;
+  grid-column: 4;
+  grid-row: span 2;
+  min-height: calc(64px * 2 + 14px);
+}
+
+.key-zero {
+  grid-column: span 2;
+}
+
+@media (max-width: 440px) {
+  .calculator-shell {
+    width: 100%;
+  }
+}
